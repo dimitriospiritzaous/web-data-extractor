@@ -1,0 +1,12 @@
+data/browser_profile/
+data/cloak_profile/
+output/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/google_credentials.json
+data/google_oauth_client.json
+data/google_token.json
+.DS_Store

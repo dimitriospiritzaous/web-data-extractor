@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upwork Freelancer Finder</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2f3d;
+      --text: #e8eaef;
+      --muted: #8b93a7;
+      --accent: #14a800;
+      --accent-hover: #108a00;
+      --danger: #e74c3c;
+      --danger-hover: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    header {
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="text"]:disabled,
+    input[type="number"]:disabled {
+      opacity: 0.5;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 520px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-run {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-stop {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      flex: 0 0 auto;
+      min-width: 100px;
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-continue {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #ffb347;
+      color: #1a1200;
+    }
+
+    .btn-continue.visible {
+      display: block;
+    }
+
+    .btn-continue:hover {
+      background: #ffc56e;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .status.running {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .status.cloudflare {
+      color: #ffb347;
+      border-color: #ffb347;
+      background: #2a1f0f;
+    }
+
+    .status.cloudflare .dot {
+      background: #ffb347;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .status.running .dot {
+      background: var(--accent);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .results-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .total-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .batch {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .batch-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .profile {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .profile a {
+      color: #6ec8ff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+
+    .profile a:hover {
+      text-decoration: underline;
+    }
+
+    .profile-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .filters-bar {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #12151c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .filters-bar strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .profile-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .profile-country {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #8fe07a;
+    }
+
+    .profile-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #232836;
+      color: #b8c0d4;
+      border: 1px solid var(--border);
+    }
+
+    .tag.good {
+      border-color: #1f6b12;
+      color: #8fe07a;
+    }
+
+    .section-note {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Upwork Freelancer Finder</h1>
+      <p class="subtitle">URL filters → badge check per card → profile Work history check → every match shown instantly.</p>
+    </header>
+
+    <div class="filters-bar" id="filtersBar">
+      <strong>Active filters:</strong>
+      URL filters: Americas/Europe/Oceania · Freelancers · JSS 90%+ · $10K+ earned · $20+/hr · then per card: 1) badges (skip TR+/TR/RT/Expert-Vetted) 2) Available Now 3) profile Work history “In Progress”
+    </div>
+
+    <div class="panel">
+      <div class="field-row">
+        <div>
+          <label for="keyword">Search keyword</label>
+          <input
+            type="text"
+            id="keyword"
+            placeholder="e.g. React developer, Python, UI designer"
+            autocomplete="off"
+          />
+        </div>
+        <div>
+          <label for="startPage">Starting page</label>
+          <input
+            type="number"
+            id="startPage"
+            min="1"
+            step="1"
+            value="1"
+            title="Opens the search URL with &page=N and checks from that page"
+          />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-run" id="runBtn">Run</button>
+        <button class="btn-stop" id="stopBtn" disabled>Stop</button>
+      </div>
+      <button class="btn-continue" id="cfContinueBtn">I passed Cloudflare — Continue</button>
+      <p class="hint">
+        Uses <strong>CloakBrowser</strong> only (stealth Chromium).
+        On Run it opens the Upwork login page first — <strong>log in there</strong>, it continues automatically
+        (session is saved for next runs). If Cloudflare blocks, pass it and click <strong>Continue</strong>.
+        <br />
+        <strong>Starting page:</strong> e.g. <code>40</code> opens the search URL with <code>&amp;page=40</code> directly and starts checking from page 40.
+      </p>
+    </div>
+
+    <div class="status" id="statusBar">
+      <span class="dot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+
+    <div class="results-header">
+      <h2>Results <span class="section-note">— no badges, no “In Progress” in Work history</span></h2>
+      <span class="total-count" id="totalCount">0 found</span>
+    </div>
+
+    <div id="results">
+      <div class="empty" id="emptyState">No results yet. Enter a keyword and click Run.</div>
+    </div>
+  </div>
+
+  <script>
+    const keywordInput = document.getElementById("keyword");
+    const startPageInput = document.getElementById("startPage");
+    const runBtn = document.getElementById("runBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const statusBar = document.getElementById("statusBar");
+    const statusText = document.getElementById("statusText");
+    const resultsEl = document.getElementById("results");
+    const emptyState = document.getElementById("emptyState");
+    const totalCount = document.getElementById("totalCount");
+    const filtersBar = document.getElementById("filtersBar");
+    const cfContinueBtn = document.getElementById("cfContinueBtn");
+
+    let eventSource = null;
+    let cfPollTimer = null;
+    let total = 0;
+    let scanned = 0;
+
+    function startCfPoll() {
+      stopCfPoll();
+      cfPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch("/api/status");
+          const data = await res.json();
+          if (data.waiting_for_cloudflare) showCfContinue(true);
+        } catch {
+          /* ignore */
+        }
+      }, 2000);
+    }
+
+    function stopCfPoll() {
+      if (cfPollTimer) {
+        clearInterval(cfPollTimer);
+        cfPollTimer = null;
+      }
+    }
+
+    function setRunning(running) {
+      runBtn.disabled = running;
+      stopBtn.disabled = !running;
+      keywordInput.disabled = running;
+      startPageInput.disabled = running;
+      statusBar.classList.toggle("running", running);
+      if (!running) {
+        cfContinueBtn.classList.remove("visible");
+        stopCfPoll();
+      }
+    }
+
+    function showCfContinue(show) {
+      cfContinueBtn.classList.toggle("visible", show);
+    }
+
+    cfContinueBtn.addEventListener("click", async () => {
+      setStatus("Continuing...");
+      await fetch("/api/cloudflare-continue", { method: "POST" });
+    });
+
+    function setStatus(msg) {
+      statusText.textContent = msg;
+    }
+
+    function updateTotal(n, s) {
+      total = n;
+      if (s !== undefined) scanned = s;
+      totalCount.textContent = scanned ? `${n} matched (${scanned} scanned)` : `${n} matched`;
+    }
+
+    function profileRow(p, extraTag) {
+      const row = document.createElement("div");
+      row.className = "profile";
+      const stats = [
+        extraTag ? `<span class="tag">${extraTag}</span>` : "",
+        p.jss ? `<span class="tag good">JSS ${p.jss}</span>` : "",
+        p.hourly_rate ? `<span class="tag">${p.hourly_rate}</span>` : "",
+        p.total_earned ? `<span class="tag">${p.total_earned}</span>` : "",
+      ].join("");
+
+      row.innerHTML = `
+        <div class="profile-name">
+          ${p.name || "Unknown"}
+          ${p.country ? `<span class="profile-country">${p.country}</span>` : ""}
+        </div>
+        ${p.title ? `<div class="profile-meta">${p.title}</div>` : ""}
+        <a href="${p.url}" target="_blank" rel="noopener">${p.url}</a>
+        ${stats ? `<div class="profile-stats">${stats}</div>` : ""}
+      `;
+      return row;
+    }
+
+    function renderResult(p) {
+      document.getElementById("emptyState")?.remove();
+
+      const item = document.createElement("div");
+      item.className = "batch";
+      item.innerHTML = `<div class="batch-label">#${total}</div>`;
+      item.appendChild(profileRow(p));
+      resultsEl.prepend(item);
+    }
+
+    function stopScrape() {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+      fetch("/api/stop", { method: "POST" });
+      setRunning(false);
+    }
+
+    runBtn.addEventListener("click", () => {
+      const keyword = keywordInput.value.trim();
+      const startPage = Math.max(1, parseInt(startPageInput.value, 10) || 1);
+      startPageInput.value = String(startPage);
+      if (!keyword) {
+        setStatus("Enter a keyword first.");
+        return;
+      }
+
+      if (eventSource) {
+        eventSource.close();
+      }
+
+      total = 0;
+      scanned = 0;
+      resultsEl.innerHTML = '<div class="empty" id="emptyState">Scanning with filters applied...</div>';
+      setRunning(true);
+      showCfContinue(false);
+      startCfPoll();
+      setStatus("Starting...");
+
+      eventSource = new EventSource(
+        `/api/run?keyword=${encodeURIComponent(keyword)}&start_page=${startPage}`
+      );
+
+      eventSource.onmessage = (e) => {
+        let data;
+        try {
+          data = JSON.parse(e.data);
+        } catch {
+          return;
+        }
+
+        if (data.type === "filters") {
+          filtersBar.innerHTML = `<strong>Active filters:</strong> ${data.message}`;
+        } else if (data.type === "cloudflare" || data.type === "waiting_cf") {
+          statusBar.classList.add("cloudflare");
+          setStatus(data.message);
+          showCfContinue(true);
+        } else if (data.type === "status") {
+          statusBar.classList.remove("cloudflare");
+          if (!data.message?.includes("Cloudflare")) {
+            showCfContinue(false);
+          }
+          setStatus(data.message);
+        } else if (data.type === "result") {
+          updateTotal(data.total, data.scanned);
+          renderResult(data.profile);
+          setStatus(`Matched ${data.total} / scanned ${data.scanned || "?"} — still searching...`);
+        } else if (data.type === "done" || data.type === "stopped") {
+          updateTotal(data.total, data.scanned);
+          setStatus(data.message);
+          setRunning(false);
+          const empty = document.getElementById("emptyState");
+          if (empty) {
+            empty.textContent = data.total > 0
+              ? "Done. See results above."
+              : "Done. No matches — all profiles were filtered out (check skip reasons in status).";
+          }
+          eventSource.close();
+          eventSource = null;
+        } else if (data.type === "error") {
+          setStatus(data.message);
+          setRunning(false);
+          eventSource.close();
+          eventSource = null;
+        }
+      };
+
+      eventSource.onerror = () => {
+        setStatus("Connection lost.");
+        setRunning(false);
+        eventSource?.close();
+        eventSource = null;
+      };
+    });
+
+    stopBtn.addEventListener("click", () => {
+      setStatus("Stopping...");
+      stopScrape();
+    });
+  </script>
+</body>
+</html>
